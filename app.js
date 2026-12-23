@@ -30,7 +30,8 @@ const PHRASES = [
   [26, 'Remarque raciste', 1.5],
   [27, 'Remarque homophobe', 1.5],
   [28, 'Remarque misogyne', 1.5],
-  [29, 'Pinces à linge : …', 5],
+  [30, 'Nan Nan se plaint qu\'on parle toujours politique à table', 3],
+  [31, 'Papa revient sur un sujet dont on parlait 30 min avant', 2.5],
 ].map(([id, text, cote]) => ({ id, text, cote }));
 const BY_ID = Object.fromEntries(PHRASES.map(p => [p.id, p]));
 const NB = 10;
@@ -76,7 +77,7 @@ try { me = localStorage.getItem('bingo-moi'); } catch {}
 let draft = new Set();
 let view = 'paris';
 
-const players = () => Object.entries(state.players || {}).map(([k, p]) => ({ key: k, ...p, picks: p.picks || [] }));
+const players = () => Object.entries(state.players || {}).map(([k, p]) => ({ key: k, ...p, picks: (p.picks || []).filter(id => BY_ID[id]) }));
 const isDone = id => !!(state.done && state.done[id]);
 const score = p => p.picks.filter(isDone).reduce((s, id) => s + BY_ID[id].cote, 0);
 function ranking() {
@@ -113,7 +114,7 @@ function renderParis() {
     return;
   }
   const p = (state.players || {})[keyOf(me)];
-  const picks = p?.picks || [];
+  const picks = (p?.picks || []).filter(id => BY_ID[id]);
   if (picks.length) {
     const won = picks.filter(isDone);
     const pts = won.reduce((s, id) => s + BY_ID[id].cote, 0);
